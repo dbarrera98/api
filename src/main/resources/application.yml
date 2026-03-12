@@ -1,0 +1,46 @@
+server:
+  port: ${SERVER_PORT:}
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            # Proxy hacia API de clima públic
+            - id: clima-route
+              uri: ${CLIMA_SERVICE_URL:}
+              predicates:
+                - Path=${CLIMA_PATH:}
+              filters:
+                - StripPrefix=1
+            # Proxy hacia API de hora públic
+            - id: hora-route
+              uri: ${HORA_SERVICE_URL:}
+              predicates:
+                - Path=${HORA_PATH:}
+              filters:
+                - StripPrefix=1
+
+      discovery:
+        locator:
+          enabled: false
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:}
+    fetch-registry: false
+    register-with-eureka: false
+
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE
+    org.springframework.web.servlet.function.RouterFunctions: TRACE
+    org.springframework.web.client.RestTemplate: DEBUG
+    org.springframework.cloud.loadbalancer: DEBUG
